@@ -1,8 +1,9 @@
 
 class Solution {
 public:
-    bool solve(vector<vector<char>>& board, string& word,
-               int i, int j, int idx) {
+
+    bool dfs(vector<vector<char>>& board, string& word,
+             int i, int j, int idx) {
 
         if (idx == word.size())
             return true;
@@ -20,10 +21,10 @@ public:
         board[i][j] = '#';
 
         bool found =
-            solve(board, word, i + 1, j, idx + 1) ||
-            solve(board, word, i - 1, j, idx + 1) ||
-            solve(board, word, i, j + 1, idx + 1) ||
-            solve(board, word, i, j - 1, idx + 1);
+            dfs(board, word, i + 1, j, idx + 1) ||
+            dfs(board, word, i - 1, j, idx + 1) ||
+            dfs(board, word, i, j + 1, idx + 1) ||
+            dfs(board, word, i, j - 1, idx + 1);
 
         board[i][j] = temp;
 
@@ -31,13 +32,37 @@ public:
     }
 
     bool exist(vector<vector<char>>& board, string word) {
+
         int m = board.size();
         int n = board[0].size();
 
+        if (word.size() > m * n)
+            return false;
+
+        // Character frequency
+        vector<int> freq(128, 0);
+
+        for (auto& row : board) {
+            for (char c : row)
+                freq[c]++;
+        }
+
+        for (char c : word) {
+            if (--freq[c] < 0)
+                return false;
+        }
+
+        // Start from the rarer endpoint
+        if (freq[word.back()] > freq[word.front()])
+            reverse(word.begin(), word.end());
+
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
-                if (solve(board, word, i, j, 0))
-                    return true;
+
+                if (board[i][j] == word[0]) {
+                    if (dfs(board, word, i, j, 0))
+                        return true;
+                }
             }
         }
 
