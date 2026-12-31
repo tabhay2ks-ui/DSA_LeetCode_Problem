@@ -1,31 +1,46 @@
 class MinStack {
 public:
-    stack<pair<int,int>> st;
-    MinStack() {
-        
-    }
-    
+    stack<long long> st;
+    long long min = LLONG_MAX;
+
+    MinStack() {}
+
     void push(int value) {
-        if(st.empty()){
-            st.push({value,value});
-        }
-        else{
-            st.push({value,min(value,st.top().second)});
+        long long val = value;
+        if (st.empty()) {
+            min = val;
+            st.push(val);
+        } else {
+            if (val >= min) {
+                st.push(val);
+            } else {
+                st.push(2 * val - min);
+                min = val;
+            }
         }
     }
-    
+
     void pop() {
+        if (st.empty()) return;
+        long long x = st.top();
+        if (x < min) {
+            min = 2 * min - x;
+        }
         st.pop();
     }
-    
+
     int top() {
-        return st.top().first;
+        if (st.empty()) return -1;
+        long long x = st.top();
+        if (min <= x) return x;
+        return min;
     }
-    
+
     int getMin() {
-        return st.top().second;
+        return min;
     }
 };
+
 
 /**
  * Your MinStack object will be instantiated and called as such:
